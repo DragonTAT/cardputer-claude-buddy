@@ -1,23 +1,27 @@
-// cardclaw — Task 4: 加 Input 临时调试
+// cardclaw — Task 5: 加 Storage 临时调试
 
 #include <M5Cardputer.h>
 #include "src/core/Input.h"
+#include "src/core/Storage.h"
 
 static M5Canvas canvas(&M5Cardputer.Display);
 static Input    input;
+static Storage  storage;
 
-static void drawBootScreen() {
+static void drawBootScreen(int lastPage) {
     canvas.fillScreen(BLACK);
     canvas.setTextColor(GREEN, BLACK);
     canvas.setTextSize(2);
-    canvas.setCursor(60, 30);
+    canvas.setCursor(60, 20);
     canvas.println("cardclaw");
     canvas.setTextColor(WHITE, BLACK);
     canvas.setTextSize(1);
-    canvas.setCursor(20, 70);
-    canvas.println("Task 4: input test");
-    canvas.setCursor(20, 90);
-    canvas.println("press keys, see serial");
+    canvas.setCursor(20, 60);
+    canvas.printf("last_page = %d", lastPage);
+    canvas.setCursor(20, 80);
+    canvas.println("press 1 -> game, 2 -> ai");
+    canvas.setCursor(20, 100);
+    canvas.println("then reset, see persist");
     canvas.pushSprite(0, 0);
 }
 
@@ -49,10 +53,12 @@ void setup() {
     Serial.println();
     Serial.println("=== cardclaw boot ===");
 
-    input.begin();
-    drawBootScreen();
+    storage.begin();
+    int lp = storage.getLastPage();
+    Serial.printf("[storage] last_page read: %d\n", lp);
 
-    Serial.println("[input] press keys to test mapping");
+    input.begin();
+    drawBootScreen(lp);
 }
 
 void loop() {
@@ -63,6 +69,15 @@ void loop() {
     while (input.next(e)) {
         Serial.printf("[input] key=%s ch=%d mods=0x%02x\n",
                       keyName(e.key), (int)e.ch, e.mods);
+
+        if (e.key == Key::CHAR && e.ch == '1') {
+            storage.setLastPage(0);
+            Serial.println("[storage] wrote last_page=0");
+        }
+        if (e.key == Key::CHAR && e.ch == '2') {
+            storage.setLastPage(1);
+            Serial.println("[storage] wrote last_page=1");
+        }
     }
     delay(20);
 }
