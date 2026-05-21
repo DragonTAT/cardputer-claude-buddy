@@ -1,45 +1,20 @@
-// cardclaw — Task 5: 加 Storage 临时调试
+// cardclaw — Task 7: SceneManager 验证 (push DinoScene 作为"root",虽然不是 HomeShell)
+//
+// 这一版只为测试 SceneManager;Task 10 才会把 HomeShellScene 装回栈底。
 
 #include <M5Cardputer.h>
 #include "src/core/Input.h"
 #include "src/core/Storage.h"
+#include "src/core/SceneManager.h"
+#include "src/scenes/DinoScene.h"
 
-static M5Canvas canvas(&M5Cardputer.Display);
-static Input    input;
-static Storage  storage;
+static constexpr uint32_t STEP_MS = 16;
 
-static void drawBootScreen(int lastPage) {
-    canvas.fillScreen(BLACK);
-    canvas.setTextColor(GREEN, BLACK);
-    canvas.setTextSize(2);
-    canvas.setCursor(60, 20);
-    canvas.println("cardclaw");
-    canvas.setTextColor(WHITE, BLACK);
-    canvas.setTextSize(1);
-    canvas.setCursor(20, 60);
-    canvas.printf("last_page = %d", lastPage);
-    canvas.setCursor(20, 80);
-    canvas.println("press 1 -> game, 2 -> ai");
-    canvas.setCursor(20, 100);
-    canvas.println("then reset, see persist");
-    canvas.pushSprite(0, 0);
-}
-
-static const char* keyName(Key k) {
-    switch (k) {
-        case Key::NONE:  return "NONE";
-        case Key::LEFT:  return "LEFT";
-        case Key::RIGHT: return "RIGHT";
-        case Key::UP:    return "UP";
-        case Key::DOWN:  return "DOWN";
-        case Key::ENTER: return "ENTER";
-        case Key::ESC:   return "ESC";
-        case Key::DEL:   return "DEL";
-        case Key::CHAR:  return "CHAR";
-        case Key::OTHER: return "OTHER";
-    }
-    return "?";
-}
+static M5Canvas     canvas(&M5Cardputer.Display);
+static Input        input;
+static Storage      storage;
+static SceneManager manager;
+static uint32_t     lastTick = 0;
 
 void setup() {
     auto cfg = M5.config();
@@ -50,15 +25,18 @@ void setup() {
 
     Serial.begin(115200);
     delay(300);
-    Serial.println();
     Serial.println("=== cardclaw boot ===");
 
     storage.begin();
-    int lp = storage.getLastPage();
-    Serial.printf("[storage] last_page read: %d\n", lp);
-
     input.begin();
-    drawBootScreen(lp);
+
+    // 测试:把 DinoScene 当 root 压栈
+    manager.pushRoot(new DinoScene());
+
+    // 测试:再 push 一个 SnakeScene,看能不能 Esc 退回 Dino
+    manager.push(SceneId::SNAKE);
+
+    lastTick = millis();
 }
 
 void loop() {
@@ -67,17 +45,17 @@ void loop() {
 
     InputEvent e;
     while (input.next(e)) {
-        Serial.printf("[input] key=%s ch=%d mods=0x%02x\n",
-                      keyName(e.key), (int)e.ch, e.mods);
-
-        if (e.key == Key::CHAR && e.ch == '1') {
-            storage.setLastPage(0);
-            Serial.println("[storage] wrote last_page=0");
-        }
-        if (e.key == Key::CHAR && e.ch == '2') {
-            storage.setLastPage(1);
-            Serial.println("[storage] wrote last_page=1");
-        }
+        manager.dispatchInput(e);
     }
-    delay(20);
+
+    uint32_t now = millis();
+    while (now - lastTick >= STEP_MS) {
+        manager.update(STEP_MS);
+        lastTick += STEP_MS;
+    }
+
+    if (manager.dirty()) {
+        manager.draw(canvas);
+        canvas.pushSprite(0, 0);
+    }
 }
