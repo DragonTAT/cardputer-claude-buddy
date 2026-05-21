@@ -62,6 +62,10 @@ bool SceneManager::dirty() {
     return !stack.empty() && stack.back()->dirty();
 }
 
+bool SceneManager::topWantsTextInput() const {
+    return !stack.empty() && stack.back()->wantsTextInput();
+}
+
 Scene* SceneManager::createScene(SceneId id) {
     switch (id) {
         case SceneId::DINO:    return new DinoScene();

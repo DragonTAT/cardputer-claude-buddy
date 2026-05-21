@@ -26,6 +26,9 @@ public:
     virtual void draw(M5Canvas& canvas) = 0;
     virtual void onInput(const InputEvent& e) { (void)e; }
 
+    // true = 文本输入场景(方向键需配合 Fn,; . , / 单按是字符)
+    virtual bool wantsTextInput() const { return false; }
+
     bool dirty() const  { return dirty_; }
     void markDirty()    { dirty_ = true; }
     void clearDirty()   { dirty_ = false; }

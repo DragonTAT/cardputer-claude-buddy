@@ -3,7 +3,8 @@
 // 主循环模式: 固定时间步 (STEP_MS = 16) + 双缓冲 canvas
 // 启动流程: M5 init → Storage.begin → Input.begin → 读 last_page
 //          → 构造 HomeShellScene → pushRoot
-// 主循环: input.poll → 事件分发 → 固定步进 update → dirty 时 draw + pushSprite
+// 主循环: setBareArrows → input.poll → 事件分发 → 固定步进 update
+//        → scene dirty 或电量变化时 draw + 叠加电量图标 + pushSprite
 
 #include <M5Cardputer.h>
 #include "src/core/Input.h"
@@ -50,6 +51,7 @@ void setup() {
 
 void loop() {
     M5Cardputer.update();
+    input.setBareArrows(!manager.topWantsTextInput());
     input.poll();
 
     InputEvent e;

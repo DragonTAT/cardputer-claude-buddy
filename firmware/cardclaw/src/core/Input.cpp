@@ -7,10 +7,10 @@
 //   按住不会重复, 多键并按时新增哪个 emit 哪个。
 //
 // Cardputer 键盘映射 (controller 跟用户交互验证后定稿):
-//   - 方向键:  Fn + ;  →  UP
-//             Fn + .  →  DOWN
-//             Fn + ,  →  LEFT
-//             Fn + /  →  RIGHT
+//   - 方向键:  ; . , /  →  UP / DOWN / LEFT / RIGHT
+//             导航场景 (bareArrows_=true,默认): 单按即方向键
+//             文本输入场景 (bareArrows_=false): 单按是字符,需配合 Fn
+//             Fn + 方向键 在两种场景下都有效
 //   - ESC:    backtick `  (键盘左上角,无专门 ESC 键)
 //   - ENTER:  state.enter
 //   - DEL:    state.del
@@ -70,8 +70,8 @@ void Input::poll() {
             continue;
         }
 
-        // Fn + 方向
-        if (fn) {
+        // 方向键: 导航场景 (bareArrows_) 单按即方向; 文本场景需 Fn
+        if (fn || bareArrows_) {
             switch (c) {
                 case ';': push({Key::UP,    0, mods}); continue;
                 case '.': push({Key::DOWN,  0, mods}); continue;

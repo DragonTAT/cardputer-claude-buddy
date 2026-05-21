@@ -27,6 +27,9 @@ public:
     void poll();                          // 在每个 loop 头调用一次
     bool next(InputEvent& out);           // 出队,无事件返回 false
 
+    // true = 导航场景,; . , / 单按即方向键;false = 文本场景需配合 Fn
+    void setBareArrows(bool b) { bareArrows_ = b; }
+
 private:
     static constexpr int QUEUE_SIZE = 8;
     static constexpr int PREV_WORD_MAX = 8;
@@ -34,6 +37,8 @@ private:
     InputEvent queue[QUEUE_SIZE];
     int head = 0;
     int tail = 0;
+
+    bool bareArrows_ = true;               // 方向键是否免 Fn(默认导航场景)
 
     // 上一帧已按下的状态,用来 diff 出"新增"键
     char prevWord[PREV_WORD_MAX] = {0};
