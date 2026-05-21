@@ -13,7 +13,6 @@ struct BuddyState {
     uint32_t passkey = 0;
     char     deviceName[20] = "Claude";
     char     owner[24] = {0};
-    bool     bleInitFailed = false;
 
     // 心跳快照
     int      total = 0, running = 0, waiting = 0;

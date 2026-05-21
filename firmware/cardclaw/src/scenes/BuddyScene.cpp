@@ -39,9 +39,7 @@ void BuddyScene::onEnter() {
 
 void BuddyScene::deriveConn() {
     BuddyState::Conn prev = state_.conn;
-    if (state_.bleInitFailed) {
-        state_.conn = BuddyState::DISCONNECTED;
-    } else if (blePasskey() != 0) {
+    if (blePasskey() != 0) {
         state_.passkey = blePasskey();
         state_.conn = BuddyState::PAIRING;
     } else if (bleConnected()) {
