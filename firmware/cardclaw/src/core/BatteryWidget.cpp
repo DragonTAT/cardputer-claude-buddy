@@ -36,7 +36,7 @@ int BatteryWidget::fillPx() const {
     return px;
 }
 
-void BatteryWidget::drawBolt(M5Canvas& c) {
+void BatteryWidget::drawBolt(M5Canvas& c) const {
     int cx = X + BODY_W / 2;                  // 电池体中心 x
     c.fillTriangle(cx + 2, Y + 2, cx - 3, Y + 6, cx + 1, Y + 5, WHITE);
     c.fillTriangle(cx - 2, Y + 9, cx + 3, Y + 5, cx - 1, Y + 6, WHITE);

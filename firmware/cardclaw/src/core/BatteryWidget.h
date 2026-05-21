@@ -36,5 +36,5 @@ private:
     bool     firstPoll_  = true;
 
     int  fillPx() const;          // 当前 level_ 对应的填充条像素宽
-    void drawBolt(M5Canvas& c);   // 充电小闪电
+    void drawBolt(M5Canvas& c) const;   // 充电小闪电
 };
