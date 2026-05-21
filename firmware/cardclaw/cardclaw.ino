@@ -1,14 +1,17 @@
-// cardclaw — Task 7: SceneManager 验证 (push DinoScene 作为"root",虽然不是 HomeShell)
+// cardclaw — 应用骨架最终装配
 //
-// 这一版只为测试 SceneManager;Task 10 才会把 HomeShellScene 装回栈底。
+// 主循环模式: 固定时间步 (STEP_MS = 16) + 双缓冲 canvas
+// 启动流程: M5 init → Storage.begin → Input.begin → 读 last_page
+//          → 构造 HomeShellScene → pushRoot
+// 主循环: input.poll → 事件分发 → 固定步进 update → dirty 时 draw + pushSprite
 
 #include <M5Cardputer.h>
 #include "src/core/Input.h"
 #include "src/core/Storage.h"
 #include "src/core/SceneManager.h"
-#include "src/scenes/DinoScene.h"
+#include "src/pages/HomeShell.h"
 
-static constexpr uint32_t STEP_MS = 16;
+static constexpr uint32_t STEP_MS = 16;       // ≈62.5 fps target
 
 static M5Canvas     canvas(&M5Cardputer.Display);
 static Input        input;
@@ -25,17 +28,20 @@ void setup() {
 
     Serial.begin(115200);
     delay(300);
+    Serial.println();
     Serial.println("=== cardclaw boot ===");
+    Serial.printf("display: %dx%d  step_ms: %u\n",
+                  M5Cardputer.Display.width(),
+                  M5Cardputer.Display.height(),
+                  STEP_MS);
 
     storage.begin();
     input.begin();
 
-    // 测试:把 DinoScene 当 root 压栈
-    manager.pushRoot(new DinoScene());
+    int lastPage = storage.getLastPage();
+    Serial.printf("[home] starting at page %d\n", lastPage);
 
-    // 测试:再 push 一个 SnakeScene,看能不能 Esc 退回 Dino
-    manager.push(SceneId::SNAKE);
-
+    manager.pushRoot(new HomeShellScene(manager, storage, lastPage));
     lastTick = millis();
 }
 
