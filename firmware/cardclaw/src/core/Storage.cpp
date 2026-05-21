@@ -23,3 +23,19 @@ void Storage::setLastPage(int page) {
     }
     prefs.putInt("last_page", page);
 }
+
+uint32_t Storage::getApprCount() {
+    return prefs.getUInt("appr", 0);
+}
+
+uint32_t Storage::getDenyCount() {
+    return prefs.getUInt("deny", 0);
+}
+
+void Storage::incApprCount() {
+    prefs.putUInt("appr", getApprCount() + 1);
+}
+
+void Storage::incDenyCount() {
+    prefs.putUInt("deny", getDenyCount() + 1);
+}

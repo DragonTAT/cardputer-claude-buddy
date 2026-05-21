@@ -5,6 +5,7 @@
 #include "../scenes/SnakeScene.h"
 #include "../scenes/Game2048Scene.h"
 #include "../scenes/AIChatScene.h"
+#include "../scenes/BuddyScene.h"
 #include <Arduino.h>
 
 void SceneManager::pushRoot(Scene* scene) {
@@ -67,6 +68,12 @@ Scene* SceneManager::createScene(SceneId id) {
         case SceneId::SNAKE:   return new SnakeScene();
         case SceneId::G2048:   return new Game2048Scene();
         case SceneId::AI_CHAT: return new AIChatScene();
+        case SceneId::BUDDY:
+            if (!storage_) {
+                Serial.println("[manager] BUDDY needs storage, not set");
+                return nullptr;
+            }
+            return new BuddyScene(*storage_);
         case SceneId::HOME_SHELL:
             Serial.println("[manager] HOME_SHELL not creatable via factory");
             return nullptr;

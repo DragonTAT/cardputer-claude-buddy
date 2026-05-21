@@ -41,6 +41,7 @@ void setup() {
     int lastPage = storage.getLastPage();
     Serial.printf("[home] starting at page %d\n", lastPage);
 
+    manager.setStorage(&storage);
     manager.pushRoot(new HomeShellScene(manager, storage, lastPage));
     lastTick = millis();
 }

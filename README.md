@@ -11,6 +11,9 @@ M5Cardputer (ESP32-S3) 应用骨架。Game 模式 + AI 模式可切换；游戏�
 ## 编译 / 烧录 / 调试（从 repo root 跑）
 
 ```bash
+# 依赖库
+arduino-cli lib install ArduinoJson
+
 # 编译
 arduino-cli compile --fqbn m5stack:esp32:m5stack_cardputer firmware/cardclaw
 
@@ -30,6 +33,16 @@ arduino-cli upload -p /dev/cu.usbmodem101 --fqbn m5stack:esp32:m5stack_cardputer
 | Enter | 进入选中项 | 各游戏自己用 |
 | `` ` `` (ESC) | 不响应 | 退回 Home |
 
+## Buddy 模式
+
+AI → Buddy 进入 Claude Desktop Buddy。Cardputer 通过 BLE 连 Mac 上的
+Claude 桌面版,显示会话状态和权限请求。
+
+1. Claude 桌面版: Help → Troubleshooting → Enable Developer Mode
+2. Developer → Open Hardware Buddy… → Connect → 选 Claude-XXXX
+3. Cardputer 显示 6 位配对码,在桌面端输入
+4. 权限请求出现时: y 批准 / n 拒绝
+
 ## 仓库结构
 
 ```
@@ -38,8 +51,9 @@ firmware/
   cardclaw/     骨架本体
     cardclaw.ino
     src/core/   Scene / Input / Storage / SceneManager
-    src/pages/  HomeShell + GameSelectPage + AIEntryPage
-    src/scenes/ 4 个 stub scene (Dino / Snake / 2048 / AIChat)
+    src/pages/  HomeShell + GameSelectPage + AISelectPage
+    src/buddy/  BLE NUS bridge + Buddy protocol/state
+    src/scenes/ stub 游戏 + AIChat + BuddyScene
 tools/          serial_capture.py
 .venv/          pyserial 环境
 docs/superpowers/specs/   设计文档
@@ -51,5 +65,5 @@ docs/superpowers/plans/   实施计划
 按 spec §7 列出的扩展点，各自走单独 plan：
 
 - 真做 Dino / Snake / 2048 → 改对应 `src/scenes/*.cpp`
-- 真做 AI Chat → 改 `AIChatScene.cpp` + 新增 `src/llm/` + `src/net/`
+- Buddy 已实现；真做 AI Chat → 改 `AIChatScene.cpp` + 新增 `src/llm/` + `src/net/`
 - 接 OpenClaw → 新 scene + 挂菜单

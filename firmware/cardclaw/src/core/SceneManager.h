@@ -11,6 +11,7 @@
 #include "Scene.h"      // 也带来了 M5Canvas alias
 
 struct InputEvent;
+class Storage;
 
 enum class SceneId : uint8_t {
     HOME_SHELL = 0,
@@ -18,6 +19,7 @@ enum class SceneId : uint8_t {
     SNAKE,
     G2048,
     AI_CHAT,
+    BUDDY,
 };
 
 class SceneManager {
@@ -32,8 +34,10 @@ public:
 
     bool dirty();
     bool empty() const { return stack.empty(); }
+    void setStorage(Storage* s) { storage_ = s; }
 
 private:
     std::vector<Scene*> stack;
+    Storage* storage_ = nullptr;
     Scene* createScene(SceneId id);
 };
