@@ -68,6 +68,13 @@ void BuddyProtocol::handleLine(char* json) {
         } else if (strcmp(cmd, "unpair") == 0) {
             bleClearBonds();
             sendAck("unpair", true, nullptr);
+        } else if (strcmp(cmd, "char_begin") == 0 ||
+                   strcmp(cmd, "file") == 0 ||
+                   strcmp(cmd, "chunk") == 0 ||
+                   strcmp(cmd, "file_end") == 0 ||
+                   strcmp(cmd, "char_end") == 0) {
+            // 文件夹推送 (角色包): V1 不支持。spec §6 / 官方 REFERENCE.md
+            // 明确要求"不 ack char_begin",桌面端自行优雅超时。静默丢弃。
         } else {
             sendAck(cmd, false, "unsupported");
         }
