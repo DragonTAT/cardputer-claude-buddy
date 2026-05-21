@@ -9,6 +9,7 @@
 #include "src/core/Input.h"
 #include "src/core/Storage.h"
 #include "src/core/SceneManager.h"
+#include "src/core/BatteryWidget.h"
 #include "src/pages/HomeShell.h"
 
 static constexpr uint32_t STEP_MS = 16;       // ≈62.5 fps target
@@ -16,8 +17,9 @@ static constexpr uint32_t STEP_MS = 16;       // ≈62.5 fps target
 static M5Canvas     canvas(&M5Cardputer.Display);
 static Input        input;
 static Storage      storage;
-static SceneManager manager;
-static uint32_t     lastTick = 0;
+static SceneManager  manager;
+static BatteryWidget battery;
+static uint32_t      lastTick = 0;
 
 void setup() {
     auto cfg = M5.config();
@@ -61,8 +63,11 @@ void loop() {
         lastTick += STEP_MS;
     }
 
-    if (manager.dirty()) {
-        manager.draw(canvas);
+    bool sceneDirty = manager.dirty();
+    bool battDirty  = battery.poll();
+    if (sceneDirty) manager.draw(canvas);
+    if (sceneDirty || battDirty) {
+        battery.draw(canvas);          // 叠在 scene 之上
         canvas.pushSprite(0, 0);
     }
 }
