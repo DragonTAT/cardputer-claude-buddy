@@ -16,6 +16,9 @@ public:
     void     incApprCount();              // +1 并写回 NVS
     void     incDenyCount();              // +1 并写回 NVS
 
+    uint32_t getBest2048();               // 2048 最高分; 默认 0
+    void     setBest2048(uint32_t score);
+
 private:
     static constexpr const char* NS = "cardclaw";
     Preferences prefs;

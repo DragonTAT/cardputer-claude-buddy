@@ -70,7 +70,12 @@ Scene* SceneManager::createScene(SceneId id) {
     switch (id) {
         case SceneId::DINO:    return new DinoScene();
         case SceneId::SNAKE:   return new SnakeScene();
-        case SceneId::G2048:   return new Game2048Scene();
+        case SceneId::G2048:
+            if (!storage_) {
+                Serial.println("[manager] G2048 needs storage, not set");
+                return nullptr;
+            }
+            return new Game2048Scene(*storage_);
         case SceneId::AI_CHAT: return new AIChatScene();
         case SceneId::BUDDY:
             if (!storage_) {

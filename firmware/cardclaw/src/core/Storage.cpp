@@ -39,3 +39,11 @@ void Storage::incApprCount() {
 void Storage::incDenyCount() {
     prefs.putUInt("deny", getDenyCount() + 1);
 }
+
+uint32_t Storage::getBest2048() {
+    return prefs.getUInt("best2048", 0);
+}
+
+void Storage::setBest2048(uint32_t score) {
+    prefs.putUInt("best2048", score);
+}
