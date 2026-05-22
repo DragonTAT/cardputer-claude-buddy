@@ -1,12 +1,15 @@
 // BatteryWidget — 屏幕右上角常驻电量图标
 //
 // 主循环在每个 scene 画完后调 draw(),把图标叠在 canvas 最上层。
-// poll() 节流读 M5.Power(约 2.5s 一次),电量/充电状态变化时返回 true,
+// poll() 节流读 M5.Power(约 2.5s 一次),电量变化时返回 true,
 // 让主循环知道"scene 没 dirty 但图标需要重画"。
 //
 // 纯图标样式:电池外框 + 按电量比例的填充条,不显示数字。
-// 颜色 >60% 绿 / 20-60% 黄 / <20% 红;充电时青色填充 + 小闪电。
+// 颜色 >60% 绿 / 20-60% 黄 / <20% 红。
 // 电量读不到(负值)时画灰色空框。
+//
+// 注:Cardputer 使用 pmic_adc(无 PMIC),M5.Power.isCharging() 恒返回
+// charge_unknown,充电检测在此硬件上不可用,故不做充电指示。
 
 #pragma once
 #include <stdint.h>
@@ -31,10 +34,8 @@ private:
     static constexpr uint32_t READ_INTERVAL_MS = 2500;
 
     int      level_      = -1;    // 电量 0..100,-1 = 未知
-    bool     charging_   = false;
     uint32_t lastReadMs_ = 0;
     bool     firstPoll_  = true;
 
     int  fillPx() const;          // 当前 level_ 对应的填充条像素宽
-    void drawBolt(M5Canvas& c) const;   // 充电小闪电
 };

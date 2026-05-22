@@ -6,7 +6,6 @@
 static constexpr uint16_t COL_GREEN  = GREEN;
 static constexpr uint16_t COL_YELLOW = 0xFFE0;
 static constexpr uint16_t COL_RED    = 0xF800;
-static constexpr uint16_t COL_CYAN   = CYAN;
 static constexpr uint16_t COL_GRAY   = 0x7BEF;
 
 bool BatteryWidget::poll() {
@@ -18,12 +17,10 @@ bool BatteryWidget::poll() {
     int level = M5.Power.getBatteryLevel();
     if (level > 100)     level = 100;
     else if (level < 0)  level = -1;          // 读不到 → 未知
-    bool charging = (M5.Power.isCharging() == m5::Power_Class::is_charging);
 
-    if (level == level_ && charging == charging_) return false;
-    level_    = level;
-    charging_ = charging;
-    Serial.printf("[batt] level=%d charging=%d\n", level_, charging_ ? 1 : 0);
+    if (level == level_) return false;
+    level_ = level;
+    Serial.printf("[batt] level=%d\n", level_);
     return true;
 }
 
@@ -34,12 +31,6 @@ int BatteryWidget::fillPx() const {
     if (px > innerW) px = innerW;
     if (px < 0)      px = 0;
     return px;
-}
-
-void BatteryWidget::drawBolt(M5Canvas& c) const {
-    int cx = X + BODY_W / 2;                  // 电池体中心 x
-    c.fillTriangle(cx + 2, Y + 2, cx - 3, Y + 6, cx + 1, Y + 5, WHITE);
-    c.fillTriangle(cx - 2, Y + 9, cx + 3, Y + 5, cx - 1, Y + 6, WHITE);
 }
 
 void BatteryWidget::draw(M5Canvas& c) {
@@ -55,11 +46,9 @@ void BatteryWidget::draw(M5Canvas& c) {
 
     int fp = fillPx();
     if (fp > 0) {
-        uint16_t fill = charging_      ? COL_CYAN
-                      : (level_ > 60)  ? COL_GREEN
+        uint16_t fill = (level_ > 60)  ? COL_GREEN
                       : (level_ >= 20) ? COL_YELLOW
                       :                  COL_RED;
         c.fillRect(X + 2, Y + 2, fp, BODY_H - 4, fill);
     }
-    if (charging_) drawBolt(c);
 }
