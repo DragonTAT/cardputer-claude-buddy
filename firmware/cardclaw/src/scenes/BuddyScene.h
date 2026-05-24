@@ -1,11 +1,14 @@
 // BuddyScene — Claude Desktop Buddy 功能场景。
-// onEnter 启动 BLE (幂等);update 每帧 poll 协议 + 推导连接状态;
-// draw 按 BuddyState 渲染 4 状态面板;onInput y/Enter 批准, n 拒绝。
+// onEnter 启动 BLE (幂等) + stats/pet 初始化;update 每帧 poll + persona 推导;
+// draw 按 conn + viewMode (NORMAL/PET/INFO) 分发渲染;onInput y/Enter approve, n deny.
 
 #pragma once
 #include "../core/Scene.h"
 #include "../buddy/BuddyState.h"
 #include "../buddy/BuddyProtocol.h"
+#include "../buddy/BuddyPet.h"
+#include "../buddy/BuddyPersona.h"
+#include "../buddy/BuddyStats.h"
 
 class Storage;
 
@@ -23,5 +26,14 @@ private:
     BuddyState     state_;
     BuddyProtocol  protocol_;
 
-    void deriveConn();                    // 按 BLE 状态 + 超时推导 state_.conn
+    void deriveConn();
+
+    // V2 视图绘制
+    void drawNormal(M5Canvas& c);
+    void drawPet(M5Canvas& c);
+    void drawInfo(M5Canvas& c);
+    void drawNormalHud(M5Canvas& c);     // NORMAL 视图右半幅
+    void drawPromptPanel(M5Canvas& c);   // 替换 NORMAL/PET HUD 区为 prompt
+    void drawHeader(M5Canvas& c);        // 顶栏(所有 view 共享)
+    void drawFooter(M5Canvas& c, const char* hint);  // 底栏键位提示
 };
