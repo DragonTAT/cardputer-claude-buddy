@@ -1,5 +1,6 @@
 #include "BuddyProtocol.h"
 #include "BleBridge.h"
+#include "BuddyStats.h"
 #include <ArduinoJson.h>
 #include <M5Cardputer.h>
 #include <Arduino.h>
@@ -64,6 +65,7 @@ void BuddyProtocol::handleLine(char* json) {
             sendAck("name", true, nullptr);
         } else if (strcmp(cmd, "owner") == 0) {
             copyStr(state_->owner, sizeof(state_->owner), doc["name"] | "");
+            ownerSet(state_->owner);    // V2: NVS 持久化
             sendAck("owner", true, nullptr);
         } else if (strcmp(cmd, "unpair") == 0) {
             bleClearBonds();
@@ -128,6 +130,7 @@ void BuddyProtocol::handleLine(char* json) {
         }
 
         state_->lastSnapshotMs = millis();
+        statsOnBridgeTokens(state_->tokens);   // V2: token delta 累加 + level up 检测
         return;
     }
 
