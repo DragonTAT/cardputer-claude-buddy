@@ -16,7 +16,13 @@ extern const Species CACTUS_SPECIES;
 extern const Species CAT_SPECIES;
 extern const Species CHONK_SPECIES;
 extern const Species DRAGON_SPECIES;
-// (Task 4B/4C 加余下 11 个 extern)
+extern const Species DUCK_SPECIES;
+extern const Species GHOST_SPECIES;
+extern const Species GOOSE_SPECIES;
+extern const Species MUSHROOM_SPECIES;
+extern const Species OCTOPUS_SPECIES;
+extern const Species OWL_SPECIES;
+// (Task 4C 加余下 5 个 extern)
 
 static const Species* SPECIES_TABLE[] = {
     &CAPYBARA_SPECIES,
@@ -26,7 +32,13 @@ static const Species* SPECIES_TABLE[] = {
     &CAT_SPECIES,
     &CHONK_SPECIES,
     &DRAGON_SPECIES,
-    // (Task 4B/4C 加余下 11 个)
+    &DUCK_SPECIES,
+    &GHOST_SPECIES,
+    &GOOSE_SPECIES,
+    &MUSHROOM_SPECIES,
+    &OCTOPUS_SPECIES,
+    &OWL_SPECIES,
+    // (Task 4C 加余下 5 个)
 };
 static const uint8_t N_SPECIES = sizeof(SPECIES_TABLE) / sizeof(SPECIES_TABLE[0]);
 
