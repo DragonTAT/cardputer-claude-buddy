@@ -5,12 +5,12 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-#include <M5GFX.h>
 
-using LGFXBase = m5gfx::LGFXBase;
+namespace m5gfx { class M5Canvas; }
+using M5Canvas = m5gfx::M5Canvas;
 
 // 由 BuddyPet.cpp 在每次 buddyRender 前调用,把目标 canvas 绑定到 _tgt。
-void buddyBindCanvas(LGFXBase* c);
+void buddyBindCanvas(M5Canvas* c);
 
 // 几何 —— 跟官方原样,species 文件按 1× 坐标写
 extern const int BUDDY_X_CENTER;

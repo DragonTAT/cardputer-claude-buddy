@@ -22,9 +22,9 @@ const uint16_t BUDDY_PURPLE = 0xA01F;
 const uint16_t BUDDY_RED    = 0xF800;
 const uint16_t BUDDY_BLUE   = 0x041F;
 
-static LGFXBase* _tgt = nullptr;
+static M5Canvas* _tgt = nullptr;
 
-void buddyBindCanvas(LGFXBase* c) { _tgt = c; }
+void buddyBindCanvas(M5Canvas* c) { _tgt = c; }
 
 void buddyPrintLine(const char* line, int yPx, uint16_t color, int xOff) {
     if (!_tgt) return;

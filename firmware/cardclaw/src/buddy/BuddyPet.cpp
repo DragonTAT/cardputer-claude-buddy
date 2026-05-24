@@ -41,6 +41,7 @@ void buddyPetBegin(Storage* storage) {
 
 void buddyInvalidate() {
     _lastDrawnState = 0xFF;
+    _lastDrawnSpecies = 0xFF;
 }
 
 bool buddyShouldRedraw(uint8_t personaState) {
@@ -81,5 +82,6 @@ void buddyNextSpecies() {
 uint8_t buddySpeciesIdx()    { return _currentIdx; }
 uint8_t buddySpeciesCount()  { return N_SPECIES; }
 const char* buddySpeciesName() {
+    if (_currentIdx >= N_SPECIES) return "?";
     return SPECIES_TABLE[_currentIdx]->name;
 }

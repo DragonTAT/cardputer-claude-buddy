@@ -4,8 +4,8 @@
 
 #pragma once
 #include <stdint.h>
-#include <M5GFX.h>
 
+namespace m5gfx { class M5Canvas; }
 using M5Canvas = m5gfx::M5Canvas;
 
 class Storage;
