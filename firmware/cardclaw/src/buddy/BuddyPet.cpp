@@ -1,0 +1,85 @@
+// BuddyPet.cpp — 移植自 anthropics/claude-desktop-buddy src/buddy.cpp。
+// 删除:_scale/peek (只用 1×)、buddyRenderTo (无 landscape clock)。
+// 替换:Preferences 读写物种 idx → cardclaw Storage。
+
+#include "BuddyPet.h"
+#include "BuddyPetCommon.h"
+#include "../core/Storage.h"
+#include <M5GFX.h>
+#include <Arduino.h>
+#include <string.h>
+
+extern const Species CAPYBARA_SPECIES;
+// (Task 4 加余下 17 个 extern)
+
+static const Species* SPECIES_TABLE[] = {
+    &CAPYBARA_SPECIES,
+    // (Task 4 加余下 17 个)
+};
+static const uint8_t N_SPECIES = sizeof(SPECIES_TABLE) / sizeof(SPECIES_TABLE[0]);
+
+static Storage* _storage     = nullptr;
+static uint8_t  _currentIdx  = 0;
+static uint32_t _tickCount   = 0;
+static uint32_t _nextTickAt  = 0;
+static const uint32_t TICK_MS = 200;
+
+static uint8_t _lastDrawnState   = 0xFF;
+static uint8_t _lastDrawnSpecies = 0xFF;
+
+void buddyPetBegin(Storage* storage) {
+    _storage = storage;
+    _tickCount = 0;
+    _nextTickAt = 0;
+    _lastDrawnState = 0xFF;
+    _lastDrawnSpecies = 0xFF;
+    if (_storage) {
+        uint8_t saved = _storage->getBuddySpecies();
+        if (saved < N_SPECIES) _currentIdx = saved;
+    }
+}
+
+void buddyInvalidate() {
+    _lastDrawnState = 0xFF;
+}
+
+bool buddyShouldRedraw(uint8_t personaState) {
+    if (personaState >= 7) personaState = 1;  // IDLE
+    uint32_t now = millis();
+    bool tickDue = (int32_t)(now - _nextTickAt) >= 0;
+    bool stateChanged = personaState != _lastDrawnState || _currentIdx != _lastDrawnSpecies;
+    return tickDue || stateChanged;
+}
+
+void buddyRender(M5Canvas* canvas, uint8_t personaState) {
+    if (!canvas) return;
+    if (personaState >= 7) personaState = 1;
+
+    uint32_t now = millis();
+    if ((int32_t)(now - _nextTickAt) >= 0) {
+        _nextTickAt = now + TICK_MS;
+        _tickCount++;
+    }
+    _lastDrawnState   = personaState;
+    _lastDrawnSpecies = _currentIdx;
+
+    buddyBindCanvas(canvas);
+    buddyClearArea();
+
+    const Species* sp = SPECIES_TABLE[_currentIdx];
+    if (sp && sp->states[personaState]) {
+        sp->states[personaState](_tickCount);
+    }
+}
+
+void buddyNextSpecies() {
+    _currentIdx = (_currentIdx + 1) % N_SPECIES;
+    if (_storage) _storage->setBuddySpecies(_currentIdx);
+    buddyInvalidate();
+}
+
+uint8_t buddySpeciesIdx()    { return _currentIdx; }
+uint8_t buddySpeciesCount()  { return N_SPECIES; }
+const char* buddySpeciesName() {
+    return SPECIES_TABLE[_currentIdx]->name;
+}

@@ -2,6 +2,7 @@
 #include "../core/Input.h"
 #include "../core/Storage.h"
 #include "../buddy/BleBridge.h"
+#include "../buddy/BuddyPet.h"
 #include <M5Cardputer.h>
 #include <M5GFX.h>
 #include <esp_mac.h>
@@ -34,6 +35,7 @@ void BuddyScene::onEnter() {
     }
     strncpy(state_.deviceName, g_bleDeviceName, sizeof(state_.deviceName) - 1);
     state_.deviceName[sizeof(state_.deviceName) - 1] = 0;
+    buddyPetBegin(&storage_);
     markDirty();
 }
 
@@ -172,6 +174,8 @@ void BuddyScene::draw(M5Canvas& c) {
         c.setCursor(120, 104);
         c.print("[n] deny");
     } else {
+        // V2 spike: 渲染 pet 到屏幕左半幅
+        buddyRender(&c, 1);  // 1 = IDLE
         c.setTextColor(WHITE, BLACK);
         c.setCursor(8, 34);
         c.printf("sessions %d  run %d  wait %d",
