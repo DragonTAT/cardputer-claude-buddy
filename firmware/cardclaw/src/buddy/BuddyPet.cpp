@@ -9,10 +9,10 @@
 #include <Arduino.h>
 #include <string.h>
 
-extern const Species CAPYBARA_SPECIES;
 extern const Species AXOLOTL_SPECIES;
 extern const Species BLOB_SPECIES;
 extern const Species CACTUS_SPECIES;
+extern const Species CAPYBARA_SPECIES;
 extern const Species CAT_SPECIES;
 extern const Species CHONK_SPECIES;
 extern const Species DRAGON_SPECIES;
@@ -22,23 +22,19 @@ extern const Species GOOSE_SPECIES;
 extern const Species MUSHROOM_SPECIES;
 extern const Species OCTOPUS_SPECIES;
 extern const Species OWL_SPECIES;
-// (Task 4C 加余下 5 个 extern)
+extern const Species PENGUIN_SPECIES;
+extern const Species RABBIT_SPECIES;
+extern const Species ROBOT_SPECIES;
+extern const Species SNAIL_SPECIES;
+extern const Species TURTLE_SPECIES;
 
+// 物种顺序跟官方 buddy.cpp 一致 —— 切换键 'p' 按此循环
 static const Species* SPECIES_TABLE[] = {
-    &CAPYBARA_SPECIES,
-    &AXOLOTL_SPECIES,
-    &BLOB_SPECIES,
-    &CACTUS_SPECIES,
-    &CAT_SPECIES,
-    &CHONK_SPECIES,
-    &DRAGON_SPECIES,
-    &DUCK_SPECIES,
-    &GHOST_SPECIES,
-    &GOOSE_SPECIES,
-    &MUSHROOM_SPECIES,
-    &OCTOPUS_SPECIES,
-    &OWL_SPECIES,
-    // (Task 4C 加余下 5 个)
+    &CAPYBARA_SPECIES, &DUCK_SPECIES, &GOOSE_SPECIES, &BLOB_SPECIES,
+    &CAT_SPECIES, &DRAGON_SPECIES, &OCTOPUS_SPECIES, &OWL_SPECIES,
+    &PENGUIN_SPECIES, &TURTLE_SPECIES, &SNAIL_SPECIES, &GHOST_SPECIES,
+    &AXOLOTL_SPECIES, &CACTUS_SPECIES, &ROBOT_SPECIES, &RABBIT_SPECIES,
+    &MUSHROOM_SPECIES, &CHONK_SPECIES,
 };
 static const uint8_t N_SPECIES = sizeof(SPECIES_TABLE) / sizeof(SPECIES_TABLE[0]);
 
