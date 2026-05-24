@@ -35,4 +35,29 @@ struct BuddyState {
     // 时间同步
     int64_t  epochTime = 0;
     int32_t  tzOffset = 0;
+
+    // ---- V2 视图 ----
+    enum ViewMode : uint8_t { V_NORMAL, V_PET, V_INFO };
+    ViewMode viewMode = V_NORMAL;
+    uint8_t  petPage  = 0;     // 0..1
+    uint8_t  infoPage = 0;     // 0..5
+
+    // ---- V2 边沿与 one-shot 时间戳(0 = 不激活) ----
+    int      prevRunning      = 0;
+    uint32_t recentlyCompletedUntil = 0;
+    uint32_t heartUntil       = 0;
+    uint32_t dizzyUntil       = 0;
+    uint32_t celebrateUntil   = 0;
+    uint32_t sleepingSince    = 0;
+    uint32_t lastInputMs      = 0;
+    uint32_t promptArrivedMs  = 0;
+    bool     hadPromptLastTick = false;     // hasPrompt 边沿检测用
+
+    // ---- V2 DIZZY ring(30s 内 3 deny) ----
+    uint32_t denyTimes[3] = {0, 0, 0};
+    uint8_t  denyHead     = 0;
+
+    // ---- V2 stats 缓存(展示用,BuddyStats 反向同步) ----
+    uint32_t level       = 0;
+    uint32_t tokensTotal = 0;
 };
