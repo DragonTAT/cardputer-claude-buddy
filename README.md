@@ -47,6 +47,27 @@ Claude 桌面版,显示会话状态和权限请求。
 3. Cardputer 显示 6 位配对码,在桌面端输入
 4. 权限请求出现时: y 批准 / n 拒绝
 
+### Buddy 桌宠视图
+
+进 Buddy 后 Cardputer 显示 3 个视图,Tab 循环:
+
+- **NORMAL**:左半幅 ASCII 桌宠跟会话状态动(idle/busy/attention/...),右半幅 sessions/tokens/最近 transcript
+- **PET**:左 pet + 右 stats(mood/fed/energy/Lv)+ how-to,Space 翻 2 页
+- **INFO**:6 页(about/keys/claude/device/bluetooth/credits),Space 翻
+
+| 键 | 行为 |
+|---|---|
+| Tab | 切视图 |
+| Space | 翻页 / 滚 entries |
+| p | 下一个桌宠物种(18 个) |
+| [ ] | 屏幕亮度 -/+ |
+| m | 静音切换 |
+| y / Enter | 权限 prompt 批准 |
+| n | 权限 prompt 拒绝 |
+| Esc | 退出 |
+
+无输入 30s + 无 claude 活动 → 桌宠进入睡眠;任何键唤醒。
+
 ## 仓库结构
 
 ```
