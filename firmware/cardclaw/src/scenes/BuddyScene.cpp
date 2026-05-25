@@ -242,6 +242,108 @@ void BuddyScene::drawNormal(M5Canvas& c) {
     drawFooter(c, "Tab view  p pet  Esc exit");
 }
 
-// 占位(Task 9/10 真填)
-void BuddyScene::drawPet(M5Canvas& c)  { drawNormal(c); }
+// ---- PET view helpers ----
+
+static void tinyHeart(M5Canvas& c, int x, int y, bool filled, uint16_t col) {
+    if (filled) {
+        c.fillRect(x, y, 2, 2, col);
+        c.fillRect(x + 3, y, 2, 2, col);
+        c.fillRect(x, y + 2, 5, 2, col);
+        c.fillRect(x + 1, y + 4, 3, 1, col);
+        c.fillRect(x + 2, y + 5, 1, 1, col);
+    } else {
+        c.drawRect(x, y, 5, 5, col);
+    }
+}
+
+static void drawPetStatsPage(M5Canvas& c, const BuddyState& s) {
+    int x0 = 140;
+    c.setTextSize(1);
+
+    // mood
+    c.setTextColor(COL_DIM, BLACK);
+    c.setCursor(x0, 20); c.print("mood");
+    uint8_t mood = statsMoodTier();
+    uint16_t moodCol = (mood >= 3) ? RED : (mood >= 2) ? HOT : COL_DIM;
+    for (int i = 0; i < 4; i++) tinyHeart(c, x0 + 30 + i * 14, 22, i < mood, moodCol);
+
+    // fed
+    c.setCursor(x0, 36); c.print("fed");
+    uint8_t fed = statsFedProgress();
+    for (int i = 0; i < 10; i++) {
+        int px = x0 + 30 + i * 7;
+        if (i < fed) c.fillCircle(px, 39, 2, COL_BODY);
+        else         c.drawCircle(px, 39, 2, COL_DIM);
+    }
+
+    // energy
+    c.setCursor(x0, 52); c.print("energy");
+    uint8_t en = statsEnergyTier();
+    uint16_t enCol = (en >= 4) ? CYAN : (en >= 2) ? YELLOW : HOT;
+    for (int i = 0; i < 5; i++) {
+        int px = x0 + 44 + i * 11;
+        if (i < en) c.fillRect(px, 52, 8, 6, enCol);
+        else        c.drawRect(px, 52, 8, 6, COL_DIM);
+    }
+
+    // Lv badge
+    c.fillRoundRect(x0, 66, 36, 12, 3, COL_BODY);
+    c.setTextColor(BLACK, COL_BODY);
+    c.setCursor(x0 + 4, 68); c.printf("Lv %u", stats().level);
+
+    // counters
+    c.setTextColor(COL_DIM, BLACK);
+    c.setCursor(x0, 84);  c.printf("appr %lu", (unsigned long)stats().approvals);
+    c.setCursor(x0, 96);  c.printf("deny %lu", (unsigned long)stats().denials);
+    uint32_t nap = stats().napSeconds;
+    c.setCursor(x0, 108); c.printf("nap %luh%02lum", (unsigned long)(nap/3600), (unsigned long)((nap/60)%60));
+    (void)s;
+}
+
+static void drawPetHowtoPage(M5Canvas& c) {
+    int x0 = 140;
+    c.setTextSize(1);
+    auto line = [&](int y, uint16_t col, const char* s) {
+        c.setTextColor(col, BLACK);
+        c.setCursor(x0, y);
+        c.print(s);
+    };
+    line(20, COL_BODY, "MOOD");
+    line(30, COL_DIM,  " approve fast=up");
+    line(40, COL_DIM,  " deny lots=down");
+
+    line(54, COL_BODY, "FED");
+    line(64, COL_DIM,  " 50K tok = level");
+
+    line(78, COL_BODY, "ENERGY");
+    line(88, COL_DIM,  " idle 30s = nap");
+    line(98, COL_DIM,  " refill on wake");
+
+    line(112, COL_DIM, "Tab/Space/p/Esc");
+}
+
+void BuddyScene::drawPet(M5Canvas& c) {
+    // 顶栏:owner's petName + page counter
+    c.setTextSize(1);
+    c.setTextColor(WHITE, BLACK);
+    c.setCursor(4, 4);
+    if (ownerName()[0]) c.printf("%s's %s", ownerName(), petName());
+    else                c.print(petName());
+    c.setTextColor(COL_DIM, BLACK);
+    c.setCursor(196, 4); c.printf("PET %u/2", state_.petPage + 1);
+    c.drawLine(0, 14, 240, 14, 0x2945);
+
+    // 左半幅:pet 仍动
+    PersonaState persona = personaActive(state_);
+    buddyRender(&c, (uint8_t)persona);
+
+    // 右半幅:按 petPage 内容(prompt 时仍优先 prompt 面板)
+    if (state_.hasPrompt) drawPromptPanel(c);
+    else if (state_.petPage == 0) drawPetStatsPage(c, state_);
+    else                          drawPetHowtoPage(c);
+
+    drawFooter(c, "Tab view  Space page  p pet");
+}
+
+// 占位(Task 10 真填)
 void BuddyScene::drawInfo(M5Canvas& c) { drawNormal(c); }
