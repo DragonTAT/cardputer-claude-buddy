@@ -11,6 +11,7 @@ enum class Key : uint8_t {
     NONE = 0,
     LEFT, RIGHT, UP, DOWN,
     ENTER, ESC, DEL,
+    TAB,                    // 新增 (V2 buddy: cycle viewMode)
     CHAR,                   // 普通可打印字符,具体字符在 ch 字段
     OTHER,                  // 已知但无对应映射的键
 };
@@ -45,6 +46,7 @@ private:
     int  prevWordLen = 0;
     bool prevEnter = false;
     bool prevDel   = false;
+    bool prevTab   = false;
 
     void push(const InputEvent& e);
     bool wasInPrevWord(char c) const;

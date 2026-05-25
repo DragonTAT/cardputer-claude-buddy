@@ -40,6 +40,7 @@ void BuddyScene::onEnter() {
     state_.level       = stats().level;
     state_.tokensTotal = stats().tokens;
     state_.lastInputMs = millis();
+    M5.Display.setBrightness(20 + buddyBrightness() * 20);
     markDirty();
 }
 
@@ -86,22 +87,68 @@ void BuddyScene::update(uint32_t dt_ms) {
 }
 
 void BuddyScene::onInput(const InputEvent& e) {
-    if (!state_.hasPrompt) return;        // 只在有权限请求时响应
-    bool approve;
-    if (e.key == Key::CHAR && e.ch == 'y') approve = true;
-    else if (e.key == Key::ENTER)          approve = true;
-    else if (e.key == Key::CHAR && e.ch == 'n') approve = false;
-    else return;
+    personaOnInput(state_);   // 任何键都唤醒/刷 lastInputMs
 
-    protocol_.sendPermission(approve);
-    if (approve) {
-        storage_.incApprCount();
-        state_.apprCount++;
-    } else {
-        storage_.incDenyCount();
-        state_.denyCount++;
+    // 1) 有 prompt:y/Enter approve, n deny;其它键不处理(防误触)
+    if (state_.hasPrompt) {
+        bool approve;
+        if (e.key == Key::CHAR && e.ch == 'y') approve = true;
+        else if (e.key == Key::ENTER)          approve = true;
+        else if (e.key == Key::CHAR && e.ch == 'n') approve = false;
+        else { markDirty(); return; }
+
+        protocol_.sendPermission(approve);
+        if (approve) {
+            uint32_t respSec = (millis() - state_.promptArrivedMs) / 1000;
+            statsOnApproval(respSec);
+            personaOnApprove(state_, respSec);
+        } else {
+            statsOnDenial();
+            personaOnDeny(state_);
+        }
+        // V1 字段同步(其它地方还在引用)
+        state_.apprCount = stats().approvals;
+        state_.denyCount = stats().denials;
+        markDirty();
+        return;
     }
-    markDirty();
+
+    // 2) 无 prompt:导航 + 设置键
+    if (e.key == Key::CHAR) {
+        switch (e.ch) {
+            case 'p':
+                buddyNextSpecies();
+                markDirty();
+                break;
+            case '[': {
+                uint8_t b = buddyBrightness();
+                if (b > 0) { buddySetBrightness(b - 1); M5.Display.setBrightness(20 + (b - 1) * 20); }
+                markDirty();
+                break;
+            }
+            case ']': {
+                uint8_t b = buddyBrightness();
+                if (b < 4) { buddySetBrightness(b + 1); M5.Display.setBrightness(20 + (b + 1) * 20); }
+                markDirty();
+                break;
+            }
+            case 'm':
+                buddySetSound(!buddySoundOn());
+                markDirty();
+                break;
+            case ' ':   // Space:翻页
+                if (state_.viewMode == BuddyState::V_PET)  state_.petPage = (state_.petPage + 1) % 2;
+                else if (state_.viewMode == BuddyState::V_INFO) state_.infoPage = (state_.infoPage + 1) % 6;
+                markDirty();
+                break;
+        }
+        return;
+    }
+    if (e.key == Key::TAB) {
+        state_.viewMode = (BuddyState::ViewMode)((state_.viewMode + 1) % 3);
+        markDirty();
+        return;
+    }
 }
 
 void BuddyScene::draw(M5Canvas& c) {

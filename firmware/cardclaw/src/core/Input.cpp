@@ -23,6 +23,7 @@ void Input::begin() {
     head = tail = 0;
     prevWordLen = 0;
     prevEnter = prevDel = false;
+    prevTab = false;
 }
 
 void Input::push(const InputEvent& e) {
@@ -59,6 +60,7 @@ void Input::poll() {
     // ENTER / DEL 边沿: false → true 时 emit
     if (state.enter && !prevEnter) push({Key::ENTER, 0, mods});
     if (state.del   && !prevDel)   push({Key::DEL,   0, mods});
+    if (state.tab   && !prevTab)   push({Key::TAB,   0, mods});
 
     // 普通字符: 在 state.word 中但不在 prevWord 中的 = 新增
     for (char c : state.word) {
@@ -87,6 +89,7 @@ void Input::poll() {
     // 更新 prev 状态
     prevEnter = state.enter;
     prevDel   = state.del;
+    prevTab   = state.tab;
     prevWordLen = 0;
     for (char c : state.word) {
         if (prevWordLen >= PREV_WORD_MAX) break;
