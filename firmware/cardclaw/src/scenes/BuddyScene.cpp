@@ -345,5 +345,167 @@ void BuddyScene::drawPet(M5Canvas& c) {
     drawFooter(c, "Tab view  Space page  p pet");
 }
 
-// 占位(Task 10 真填)
-void BuddyScene::drawInfo(M5Canvas& c) { drawNormal(c); }
+// ---- INFO view helpers ----
+
+static void infoHeader(M5Canvas& c, const char* section, uint8_t page) {
+    c.setTextSize(1);
+    c.setTextColor(WHITE, BLACK);
+    c.setCursor(4, 4);  c.print("Info");
+    c.setTextColor(COL_DIM, BLACK);
+    c.setCursor(196, 4); c.printf("%u/6", page + 1);
+    c.setTextColor(COL_BODY, BLACK);
+    c.setCursor(4, 16); c.print(section);
+    c.drawLine(0, 26, 240, 26, 0x2945);
+}
+
+static void drawInfoAbout(M5Canvas& c) {
+    infoHeader(c, "ABOUT", 0);
+    c.setTextSize(1);
+    c.setTextColor(COL_DIM, BLACK);
+    int y = 32;
+    auto ln = [&](const char* s) { c.setCursor(4, y); c.print(s); y += 10; };
+    ln("I watch your Claude");
+    ln("desktop sessions.");
+    y += 4;
+    ln("Sleep when idle,");
+    ln("wake on activity,");
+    ln("attention on prompts.");
+    y += 4;
+    c.setTextColor(WHITE, BLACK);
+    ln("Press y on a prompt");
+    ln("to approve from here.");
+}
+
+static void drawInfoKeys(M5Canvas& c) {
+    infoHeader(c, "KEYS", 1);
+    c.setTextSize(1);
+    int y = 32;
+    auto row = [&](const char* k, const char* v) {
+        c.setTextColor(WHITE, BLACK); c.setCursor(4, y);  c.print(k);
+        c.setTextColor(COL_DIM, BLACK); c.setCursor(80, y); c.print(v);
+        y += 10;
+    };
+    row("Tab",   "cycle view");
+    row("Space", "next page");
+    row("p",     "next species");
+    row("[ ]",   "brightness");
+    row("m",     "mute toggle");
+    row("y/Ent", "approve");
+    row("n",     "deny");
+    row("Esc",   "exit");
+    y += 2;
+    c.setTextColor(COL_BODY, BLACK);
+    c.setCursor(4, y); c.printf("species: %s", buddySpeciesName());
+}
+
+static void drawInfoClaude(M5Canvas& c, const BuddyState& s) {
+    infoHeader(c, "CLAUDE", 2);
+    c.setTextSize(1);
+    c.setTextColor(COL_DIM, BLACK);
+    int y = 32;
+    char b[32];
+    snprintf(b, sizeof(b), "sessions %u", s.total);
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "running  %u", s.running);
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "waiting  %u", s.waiting);
+    c.setCursor(4, y); c.print(b); y += 10;
+    y += 4;
+    snprintf(b, sizeof(b), "tokens   %lu", (unsigned long)s.tokens);
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "today    %lu", (unsigned long)s.tokensToday);
+    c.setCursor(4, y); c.print(b); y += 10;
+    y += 4;
+    uint32_t age = (millis() - s.lastSnapshotMs) / 1000;
+    snprintf(b, sizeof(b), "last     %lus", (unsigned long)age);
+    c.setCursor(4, y); c.print(b); y += 10;
+}
+
+static void drawInfoDevice(M5Canvas& c) {
+    infoHeader(c, "DEVICE", 3);
+    c.setTextSize(1);
+    c.setTextColor(COL_DIM, BLACK);
+    int y = 32;
+    char b[32];
+    snprintf(b, sizeof(b), "bat   %d%%", M5.Power.getBatteryLevel());
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "mV    %d", M5.Power.getBatteryVoltage());
+    c.setCursor(4, y); c.print(b); y += 10;
+    uint32_t up = millis() / 1000;
+    snprintf(b, sizeof(b), "up    %luh%02lum", (unsigned long)(up/3600), (unsigned long)((up/60)%60));
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "heap  %luKB", (unsigned long)(ESP.getFreeHeap() / 1024));
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "bri   %u/4", buddyBrightness());
+    c.setCursor(4, y); c.print(b); y += 10;
+    snprintf(b, sizeof(b), "snd   %s", buddySoundOn() ? "on" : "off");
+    c.setCursor(4, y); c.print(b); y += 10;
+    if (ownerName()[0]) {
+        snprintf(b, sizeof(b), "owner %s", ownerName());
+        c.setCursor(4, y); c.print(b); y += 10;
+    }
+}
+
+static void drawInfoBluetooth(M5Canvas& c, const BuddyState& s) {
+    infoHeader(c, "BLUETOOTH", 4);
+    c.setTextSize(1);
+    c.setTextColor(COL_DIM, BLACK);
+    int y = 32;
+    char b[64];
+    snprintf(b, sizeof(b), "name   %s", s.deviceName);
+    c.setCursor(4, y); c.print(b); y += 10;
+    uint8_t mac[6] = {0};
+    esp_read_mac(mac, ESP_MAC_BT);
+    char macbuf[20];
+    snprintf(macbuf, sizeof(macbuf), "%02X:%02X:%02X:%02X:%02X:%02X",
+             mac[0],mac[1],mac[2],mac[3],mac[4],mac[5]);
+    snprintf(b, sizeof(b), "mac    %s", macbuf);
+    c.setCursor(4, y); c.print(b); y += 10;
+    y += 4;
+    if (s.conn == BuddyState::CONNECTED) {
+        c.setTextColor(GREEN, BLACK);
+        snprintf(b, sizeof(b), "link   %s", s.secure ? "secure" : "open");
+        c.setCursor(4, y); c.print(b); y += 10;
+    } else {
+        c.setTextColor(HOT, BLACK);
+        c.setCursor(4, y); c.print("link   off"); y += 10;
+        c.setTextColor(COL_DIM, BLACK);
+        y += 4;
+        c.setCursor(4, y); c.print(" Claude Desktop:"); y += 10;
+        c.setCursor(4, y); c.print(" Dev > Hardware"); y += 10;
+        c.setCursor(4, y); c.print(" Buddy > Connect"); y += 10;
+    }
+}
+
+static void drawInfoCredits(M5Canvas& c) {
+    infoHeader(c, "CREDITS", 5);
+    c.setTextSize(1);
+    c.setTextColor(COL_DIM, BLACK);
+    int y = 32;
+    auto ln = [&](uint16_t col, const char* s) {
+        c.setTextColor(col, BLACK);
+        c.setCursor(4, y); c.print(s); y += 10;
+    };
+    ln(COL_DIM,  "pet renderer");
+    ln(WHITE,    "anthropics/");
+    ln(WHITE,    "claude-desktop-buddy");
+    y += 4;
+    ln(COL_DIM,  "hardware");
+    ln(WHITE,    "M5Cardputer");
+    y += 4;
+    ln(COL_DIM,  "port");
+    ln(WHITE,    "cardclaw");
+}
+
+void BuddyScene::drawInfo(M5Canvas& c) {
+    switch (state_.infoPage) {
+        case 0: drawInfoAbout(c); break;
+        case 1: drawInfoKeys(c); break;
+        case 2: drawInfoClaude(c, state_); break;
+        case 3: drawInfoDevice(c); break;
+        case 4: drawInfoBluetooth(c, state_); break;
+        case 5: drawInfoCredits(c); break;
+        default: drawInfoAbout(c); break;
+    }
+    drawFooter(c, "Tab view  Space page  Esc");
+}
