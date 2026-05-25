@@ -66,6 +66,11 @@ bool SceneManager::topWantsTextInput() const {
     return !stack.empty() && stack.back()->wantsTextInput();
 }
 
+bool SceneManager::topWantsBatteryOverlay() const {
+    // 栈空时安全默认 true(主循环不会真的画,但也不应主动隐藏)
+    return stack.empty() || stack.back()->wantsBatteryOverlay();
+}
+
 Scene* SceneManager::createScene(SceneId id) {
     switch (id) {
         case SceneId::DINO:    return new DinoScene();

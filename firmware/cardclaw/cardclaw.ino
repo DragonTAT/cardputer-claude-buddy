@@ -67,9 +67,12 @@ void loop() {
 
     bool sceneDirty = manager.dirty();
     bool battDirty  = battery.poll();
+    bool showBatt   = manager.topWantsBatteryOverlay();
     if (sceneDirty) manager.draw(canvas);
-    if (sceneDirty || battDirty) {
-        battery.draw(canvas);          // 叠在 scene 之上
+    // 重画条件:scene 自己脏,或者电池可见且电量变了。
+    // BuddyScene 等隐藏电池的场景下 battDirty 不再触发 pushSprite。
+    if (sceneDirty || (showBatt && battDirty)) {
+        if (showBatt) battery.draw(canvas);  // 叠在 scene 之上
         canvas.pushSprite(0, 0);
     }
 }

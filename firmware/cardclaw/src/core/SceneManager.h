@@ -36,6 +36,7 @@ public:
     bool empty() const { return stack.empty(); }
     void setStorage(Storage* s) { storage_ = s; }
     bool topWantsTextInput() const;          // 栈顶 scene 是否需要文本输入
+    bool topWantsBatteryOverlay() const;     // 栈顶 scene 是否允许叠加电池图标
 
 private:
     std::vector<Scene*> stack;

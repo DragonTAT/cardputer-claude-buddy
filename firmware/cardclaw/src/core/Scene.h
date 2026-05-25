@@ -29,6 +29,10 @@ public:
     // true = 文本输入场景(方向键需配合 Fn,; . , / 单按是字符)
     virtual bool wantsTextInput() const { return false; }
 
+    // true(默认)= 主循环在 scene 上叠加右上角电池图标。
+    // BuddyScene 等信息密集场景可 override 返回 false 让出右上角。
+    virtual bool wantsBatteryOverlay() const { return true; }
+
     bool dirty() const  { return dirty_; }
     void markDirty()    { dirty_ = true; }
     void clearDirty()   { dirty_ = false; }

@@ -21,6 +21,9 @@ public:
     void draw(M5Canvas& canvas) override;
     void onInput(const InputEvent& e) override;
 
+    // 让出右上角:Buddy 三视图都用满 240px,跟电池图标冲突。
+    bool wantsBatteryOverlay() const override { return false; }
+
 private:
     Storage&       storage_;
     BuddyState     state_;
